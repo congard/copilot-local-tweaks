@@ -45,8 +45,6 @@ def remove_context_based_tags(content: str) -> str:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create a single, persistent connection pool.
-    # read=None accommodates long-running LLM streaming responses.
     timeout = httpx.Timeout(60.0, read=None)
 
     async with httpx.AsyncClient(timeout=timeout, limits=httpx.Limits(max_connections=500)) as client:
@@ -93,7 +91,6 @@ async def handle_chat_completions(request: Request, client: httpx.AsyncClient = 
         log.exception("Error forwarding request")
         raise HTTPException(status_code=502, detail=f"Bad Gateway: {str(e)}")
 
-# 2. Fully Streaming Catch-All Route
 @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
 async def proxy_all(path: str, request: Request, client: httpx.AsyncClient = Depends(get_client)):
     query_string = f"?{request.url.query}" if request.url.query else ""
@@ -133,9 +130,7 @@ if __name__ == "__main__":
     sys.argv[:] = [sys.argv[0]] + remaining
 
     import uvicorn
-
-    # Pass app object directly (not string import) to avoid module re-import
-    # which would reset cli_target to the default
+    
     uvicorn.run(
         app,
         host=args.host,
