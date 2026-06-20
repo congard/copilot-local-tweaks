@@ -85,14 +85,16 @@ pip install -e .
 ## Usage
 
 ```bash
-python main.py --help
+python -m copilot_local_tweaks.main --help
+# or
+copilot-local-tweaks --help
 
 # Start the proxy (defaults)
-python main.py
+copilot-local-tweaks
 # Listens on 0.0.0.0:12346, forwards to http://127.0.0.1:12345
 
 # Custom target and port
-python main.py --target http://127.0.0.1:11434 --port 11435
+copilot-local-tweaks --target http://127.0.0.1:11434 --port 11435
 ```
 
 ### CLI Arguments
